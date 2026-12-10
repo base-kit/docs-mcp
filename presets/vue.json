@@ -1,6 +1,6 @@
 {
   "name": "vue",
-  "repo": "git@github.com:vuejs/docs.git",
+  "repo": "https://github.com/vuejs/docs.git",
   "serverName": "vue-docs",
   "docsName": "Vue.js",
   "docsRoot": "src",

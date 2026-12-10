@@ -1,6 +1,6 @@
 {
   "name": "element-plus",
-  "repo": "git@github.com:element-plus/element-plus.git",
+  "repo": "https://github.com/element-plus/element-plus.git",
   "serverName": "element-plus-docs",
   "docsName": "Element Plus",
   "docsRoot": "docs/en-US",

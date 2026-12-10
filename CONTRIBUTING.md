@@ -2,6 +2,17 @@
 
 感谢你愿意让 `docs-mcp` 服务更多开源项目 🎉
 
+## 本地开发环境
+
+```bash
+pnpm install
+pnpm build                 # 编译 src/ → dist/（CLI 与内核都依赖）
+pnpm dev <命令>            # 开发模式：tsx 直接跑源码，改完无需重新 build
+# 或：node bin/docs-mcp.mjs <命令>（跑已编译产物）
+```
+
+> 下文的 `node bin/docs-mcp.mjs` 都可用 `pnpm dev` 替代；CI 使用 Node 22.12 + pnpm 11.28。
+
 ## 我能贡献什么
 
 | 类型 | 难度 | 步骤 |
@@ -60,9 +71,9 @@
 ### 3. 本地验证
 
 ```bash
-npx docs-mcp install astro --build   # 拉取 + 构建
-npx docs-mcp list --installed         # 确认出现在已安装列表
-npx docs-mcp config --services astro  # 生成 .mcp.json 验证字段
+node bin/docs-mcp.mjs install astro --build   # 拉取 + 构建
+node bin/docs-mcp.mjs list --installed         # 确认出现在已安装列表
+node bin/docs-mcp.mjs config --services astro  # 生成 .mcp.json 验证字段
 ```
 
 ### 4. 提 PR
@@ -70,7 +81,7 @@ npx docs-mcp config --services astro  # 生成 .mcp.json 验证字段
 - 一个 PR = 一个新预制（或一组同主题的）
 - 在 PR 描述里贴：
   - 仓库 URL
-  - 文档页数（`npx docs-mcp install astro --build` 输出）
+  - 文档页数（`node bin/docs-mcp.mjs install astro --build` 输出）
   - 索引大小
   - 任何 exclude / mode 选择的理由
 
@@ -87,7 +98,7 @@ npx docs-mcp config --services astro  # 生成 .mcp.json 验证字段
 2. 调整 `docsRoot` 或加 `exclude`（如 `["blog/**"]`）
 3. 重新构建：
    ```bash
-   npx docs-mcp build <svc>
+   node bin/docs-mcp.mjs build <svc>
    ```
 4. 验证结果：`cat data/<svc>/pages.json | jq 'length'`
 
@@ -104,7 +115,7 @@ npx docs-mcp config --services astro  # 生成 .mcp.json 验证字段
 
 修改后：
 ```bash
-npx docs-mcp build <svc>   # 自动重编内核 + 重建索引
+node bin/docs-mcp.mjs build <svc>   # 重建索引（改了内核源码先 pnpm build）
 ```
 
 ---
@@ -116,7 +127,7 @@ npx docs-mcp build <svc>   # 自动重编内核 + 重建索引
 - 新增子命令流程：
   1. 在 `src/cli/commands/` 加 `<name>.ts` 导出 `xxxCommand(args, opts)`
   2. 在 `src/cli/index.ts` 加 `program.command('xxx').action(xxxCommand)`
-  3. 在 README 的「8 个命令一览」加一行
+  3. 在 README 的「10 个命令一览」加一行
 
 ---
 
@@ -135,7 +146,7 @@ npx docs-mcp build <svc>   # 自动重编内核 + 重建索引
 ### 1. 自动验证（`docs-mcp verify`）
 
 ```bash
-npx docs-mcp verify
+node bin/docs-mcp.mjs verify
 ```
 
 对每个已构建服务跑 6 个 MCP 协议测试（initialize / tools/list / search / get / list / 错误处理），
@@ -153,9 +164,14 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 
 ---
 
+## 发布
+
+- 打 `v*` tag 触发 `.github/workflows/publish.yml`：pnpm 11 + Node 22.12 构建后 `pnpm publish --provenance`
+- 发布前本地自检：`pnpm lint && pnpm build`
+- 发布只更新代码包；用户 `~/.docs-mcp/` 下的文档源、索引、配置不受影响
+
 ## 不在范围
 
-- ❌ npm publish（暂不发布，按需 fork 使用）
 - ❌ 远程 preset registry（暂用本地 presets/）
 - ❌ GUI / Web 界面
 - ❌ 自动检测 upstream 文档更新（建议手动 `git pull` 后 rebuild）
@@ -164,9 +180,9 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 
 ## 提交 PR 前自检
 
-- [ ] `npx docs-mcp install <new-svc> --build` 成功
-- [ ] `npx docs-mcp list --installed` 包含新服务
-- [ ] `npx docs-mcp verify <new-svc>` 6/6 PASS
-- [ ] `npx docs-mcp config --services <new-svc>` 输出 .mcp.json 字段正确
+- [ ] `node bin/docs-mcp.mjs install <new-svc> --build` 成功
+- [ ] `node bin/docs-mcp.mjs list --installed` 包含新服务
+- [ ] `node bin/docs-mcp.mjs verify <new-svc>` 6/6 PASS
+- [ ] `node bin/docs-mcp.mjs config --services <new-svc>` 输出 .mcp.json 字段正确
 - [ ] README 服务清单加了对应行
 - [ ] `presets/<svc>.json` 通过 zod schema 校验（install 失败即未通过）

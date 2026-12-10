@@ -1,6 +1,6 @@
 {
   "name": "sass",
-  "repo": "git@github.com:sass/sass-site.git",
+  "repo": "https://github.com/sass/sass-site.git",
   "serverName": "sass-docs",
   "docsName": "Sass",
   "docsRoot": "source",
@@ -17,7 +17,7 @@
   ],
   "description": "Sass CSS 预处理器（最新）",
   "meta": {
-    "projectVersion": "sass@^1.80",
+    "projectVersion": "sass@^1.109",
     "addedAt": "2026-06-20T08:52:27.990Z"
   },
   "package": "sass-site"

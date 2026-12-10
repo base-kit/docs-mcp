@@ -1,6 +1,6 @@
 {
   "name": "nginx",
-  "repo": "git@github.com:nginx/documentation.git",
+  "repo": "https://github.com/nginx/documentation.git",
   "serverName": "nginx-docs",
   "docsName": "NGINX",
   "docsRoot": "content",

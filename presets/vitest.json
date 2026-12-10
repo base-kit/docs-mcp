@@ -1,6 +1,6 @@
 {
   "name": "vitest",
-  "repo": "git@github.com:vitest-dev/vitest.git",
+  "repo": "https://github.com/vitest-dev/vitest.git",
   "serverName": "vitest-docs",
   "docsName": "Vitest",
   "docsRoot": "docs",
@@ -9,7 +9,7 @@
   ],
   "description": "Vitest 4 测试框架（Vite 8 兼容）",
   "meta": {
-    "projectVersion": "vitest@^4",
+    "projectVersion": "vitest@^5",
     "addedAt": "2026-06-20T08:52:27.981Z"
   }
 }

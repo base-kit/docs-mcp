@@ -1,5 +1,7 @@
 # docs-mcp · 开源项目的本地文档 MCP 服务集
 
+[![Docs MCP server](https://mcprush.com/badge/base-kit-docs-mcp/card.svg)](https://mcprush.com/to/base-kit-docs-mcp?ref=badge)
+
 > **为 AI 编程（Claude Code / Cursor / 其他 MCP 客户端）提供可扩展的开源项目本地文档 MCP 服务。**
 > 内置 22 个常用预制（以 `docs-mcp preset list` 为准）；任意时刻 `docs-mcp add` 增删；任何人都能基于此 fork 出自己项目组合的版本。
 
@@ -39,7 +41,7 @@
 **两种安装方式**：
 
 - **全局安装（推荐终端用户）**：`npm i -g @easy-base/docs-mcp` → `docs-mcp install --build` → `docs-mcp config`，无需 clone 源码
-- **clone 源码（开发 / 贡献）**：`git clone` → `npm install` → `npm link`，同上四步
+- **clone 源码（开发 / 贡献）**：`git clone` → `pnpm install` → `pnpm build` → `pnpm link --global`，同上四步
 
 用户数据（克隆的文档源 + 索引 + service config）统一落在 `~/.docs-mcp/`，与代码安装位置分离——升级包不丢数据。
 
@@ -50,11 +52,14 @@
 | **标准工具数（每服务）** | 4：`search_/get_/list_/grep_` |
 | **共享内核** | `src/core/`（TypeScript ESM，Orama 3.1 + 可选 `all-MiniLM-L6-v2` 向量融合） |
 | **预制清单** | `presets/*.json`（每服务一文件，diff 友好） |
-| **索引体积** | ≈ 410 MB（含 redis hybrid 287 MB） |
+| **索引体积** | ≈ 800 MB（含 redis hybrid ≈540 MB） |
 
 ---
 
 ## 30 秒上手
+
+> **环境要求**：Node.js ≥ 22.12、git。源码开发另需 pnpm ≥ 10。
+> **只想要一个服务的文档？** 跳过「全量安装」，直接 `docs-mcp install vue --build` → `docs-mcp config --services vue`，1 分钟内可用。
 
 ### 方式 A · 全局安装（推荐，无需 clone 源码）
 
@@ -62,12 +67,14 @@
 # 1. 全局安装
 npm i -g @easy-base/docs-mcp
 
-# 2. 拉取所有预制文档 + 构建索引（首次 10-30 分钟；redis hybrid 较慢）
-docs-mcp install --build
+# 2. 拉取文档 + 构建索引
+docs-mcp install --build                     # 全部 22 个预制（首次 10-30 分钟，redis hybrid 较慢）
+# docs-mcp install vue --build               # 或者只装一个，先试试
 
 # 3. 交互式勾选服务，生成 .mcp.json（默认 docs-mcp serve 可移植块）
 docs-mcp config
 #    或：docs-mcp config --all -o .mcp.json
+#    只接某几个：docs-mcp config --services vue,vite,pinia -o .mcp.json
 
 # 4. 在 Claude Code 中启用
 #    把生成的 .mcp.json 放到需要 AI 辅助的项目根目录（或 .claude/ 下），重启会话
@@ -78,10 +85,12 @@ docs-mcp config
 ```bash
 git clone https://github.com/base-kit/docs-mcp.git docs-mcp-local
 cd docs-mcp-local
-npm install
-npm link              # 让 docs-mcp 命令指向本地（config 默认 docs-mcp serve 块需要它在 PATH）
+pnpm install
+pnpm build            # 必须先编译 dist/（install --build / serve 都依赖它）
+pnpm link --global    # 让 docs-mcp 命令指向本地（可移植 .mcp.json 块需要它在 PATH）
 docs-mcp install --build
-docs-mcp config      # 或用 npm run dev ... 直接 tsx 跑源码开发
+docs-mcp config
+# 日常开发也可以直接：pnpm dev <命令>（tsx 跑源码，改完不用重新 build）
 ```
 
 ---
@@ -103,19 +112,32 @@ docs-mcp config      # 或用 npm run dev ... 直接 tsx 跑源码开发
 
 每个命令支持 `--help` 查看完整选项。
 
+### 常见任务速查
+
+| 我想… | 命令 |
+|---|---|
+| 先试一个服务（最快） | `docs-mcp install vue --build` → `docs-mcp config --services vue` |
+| 全量安装 22 个预制 | `docs-mcp install --build` |
+| 给项目只接 Vue 相关文档 | `docs-mcp config --services vue,vite,pinia -o /path/to/project/.mcp.json` |
+| 文档过期，更新到上游最新 | `docs-mcp update --all`（浅克隆 pull 失败时加 `--force`） |
+| 新增一个开源项目 | `docs-mcp add <repo-url> --interactive` |
+| 看装了哪些 / 哪些有索引 | `docs-mcp list` / `docs-mcp list --built` |
+| 检查 MCP 是否真的可用 | `docs-mcp verify`（生成 HTML 报告） |
+| 换机器 / 换项目复用 | 拷走 `~/.docs-mcp/`，再在新项目跑一次 `docs-mcp config` |
+
 ---
 
 ## 架构
 
 ```
-docs-mcp-local/                                ← 本仓库（单 npm 工程）
+docs-mcp-local/                                ← 本仓库（单 Node 工程，pnpm）
 ├── package.json                              ← CLI + 内核 deps 合一
-├── bin/docs-mcp.mjs                          ← CLI 入口（tsx / node strip-types）
+├── bin/docs-mcp.mjs                          ← CLI 入口（spawn dist/cli/index.js）
 ├── tsconfig.json                             ← 一个 tsconfig，编译 src/ → dist/
 ├── src/
 │   ├── cli/                                  ← CLI 层（commander）
 │   │   ├── index.ts                          ← 命令路由
-│   │   ├── commands/                         ← 9 个子命令
+│   │   ├── commands/                         ← 10 个子命令
 │   │   ├── log.ts / git.ts / mcp-config.ts
 │   ├── core/                                 ← 共享内核
 │   │   ├── indexer.ts                        ← 文件收集 + Markdown 切块 + 清理
@@ -200,18 +222,18 @@ Claude Code 读 .mcp.json → spawn `docs-mcp serve <svc>`（或 `node <root>/di
 | `vue` | Vue.js | fulltext | vue@^3.5 | Vue 3.5+ 渐进式 JavaScript 框架 |
 | `vite` | Vite | fulltext | vite@^8 | Vite 8 下一代前端构建工具 |
 | `router` | Vue Router | fulltext | vue-router@^5 | Vue 官方路由 v5 |
-| `pinia` | Pinia | fulltext | pinia@^3 | Vue 官方状态管理 v3 |
+| `pinia` | Pinia | fulltext | pinia@^4 | Vue 官方状态管理 v4 |
 | `unocss` | UnoCSS | fulltext | unocss@^66 | 即时按需原子化 CSS 引擎 v66 |
 | `element-plus` | Element Plus | fulltext | element-plus | Element Plus Vue 3 组件库 |
 | `vant` | Vant | fulltext | vant | 有赞移动端 Vue 组件库 |
-| `vitest` | Vitest | fulltext | vitest@^4 | Vitest 4 测试框架（Vite 8 兼容） |
-| `oxc` | OXC | fulltext | oxlint@^1, oxfmt@^0.55 | Oxidation Compiler 项目 |
+| `vitest` | Vitest | fulltext | vitest@^5 | Vitest 5 测试框架 |
+| `oxc` | OXC | fulltext | oxlint@^1, oxfmt@^0.82 | Oxidation Compiler 项目 |
 | `axios` | Axios | fulltext | axios@^1 | Axios v1 HTTP 客户端 |
 | `dayjs` | Day.js | fulltext | dayjs@^1 | Day.js 轻量日期库 |
-| `node` | Node.js | fulltext | node@24 | Node.js v24 运行时文档 |
-| `pnpm` | pnpm | fulltext | pnpm@^10 | pnpm v10 包管理器 |
-| `sass` | Sass | fulltext | sass@^1.80 | Sass CSS 预处理器 |
-| `vue-i18n` | Vue I18n | fulltext | vue-i18n@^11 | Vue 国际化 v11 |
+| `node` | Node.js | fulltext | node@28 | Node.js v28（main）运行时文档 |
+| `pnpm` | pnpm | fulltext | pnpm@^12 | pnpm v12 包管理器 |
+| `sass` | Sass | fulltext | sass@^1.109 | Sass CSS 预处理器 |
+| `vue-i18n` | Vue I18n | fulltext | vue-i18n@^12 | Vue 国际化 v12 |
 | `elysia` | Elysia | fulltext | elysia@^1 | Elysia Bun 优先 TS 后端框架 |
 | `redis` | Redis | **hybrid** | redis@8 | Redis 8 内存数据库 |
 | `nginx` | NGINX | fulltext | nginx | NGINX 高性能 Web 服务器 |
@@ -371,11 +393,31 @@ docs-mcp serve vue
 
 ---
 
+## 常见问题排查
+
+### Claude Code 里看不到 `search_*` 工具
+
+1. **`.mcp.json` 位置**：放在项目根目录或 `~/.claude/`；修改后必须**重启会话**，只新开标签不生效。
+2. **命令在 PATH**：`command -v docs-mcp`。源码模式先 `pnpm build && pnpm link --global`；不想依赖 PATH 就改用 `docs-mcp config --all --absolute`（生成 `node <root>/dist/core/server.js` 块）。
+3. **手动跑一次服务**：`docs-mcp serve vue`，正常会打印 `Vue.js Docs MCP Server started on stdio`。没有输出先确认索引存在：`docs-mcp list --built`。
+4. **在 Claude Code 里看状态**：执行 `/mcp`，或终端运行 `claude mcp list`。
+5. Windows 需要 WSL 或 Git Bash。
+
+### 安装 / 索引相关问题
+
+- `docs-mcp config` 报「尚无已构建索引」：先 `docs-mcp install <svc> --build` 或 `docs-mcp build <svc>`。
+- `docs-mcp update` 报 `pull failed`：浅克隆遇到上游改写历史，用 `docs-mcp update <svc> --force` 重新克隆。
+- hybrid 服务首次构建卡在下载模型：确认能访问 `hf-mirror.com`；模型缓存在 `~/.docs-mcp/models/`。
+- 数据在哪：默认 `~/.docs-mcp/`（`DOCS_MCP_DATA` 可覆盖）；`npm update -g` 升级 CLI 不会动这里。
+
+---
+
 ## 已知限制
 
 | 项 | 说明 |
 |---|---|
-| **首次磁盘需求** | ≈ 5 GB（22 个浅克隆仓库 + ≈ 410 MB 索引，落在 `~/.docs-mcp/`；每 `add` 一个服务额外占用） |
+| **运行环境** | Node.js ≥ 22.12、git；源码开发另需 pnpm ≥ 10 |
+| **首次磁盘需求** | ≈ 3-5 GB（22 个仓库 + ≈800 MB 索引，视克隆深度；落在 `~/.docs-mcp/`，每 `add` 一个服务额外占用） |
 | **数据位置** | 所有用户数据在 `~/.docs-mcp/`（`DOCS_MCP_DATA` 可覆盖），与包安装位置分离，升级不丢 |
 | **Hybrid 模型下载** | 首次启用 hybrid 需联网从 `hf-mirror.com`（不是 `huggingface.co`，公司内网）拉 `all-MiniLM-L6-v2`（约 23 MB，缓存在 `~/.docs-mcp/models/`） |
 | **redis hybrid 内存** | 运行期约 1.5 GB |

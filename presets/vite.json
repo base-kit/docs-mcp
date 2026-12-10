@@ -1,6 +1,6 @@
 {
   "name": "vite",
-  "repo": "git@github.com:vitejs/vite.git",
+  "repo": "https://github.com/vitejs/vite.git",
   "serverName": "vite-docs",
   "docsName": "Vite",
   "docsRoot": "docs",

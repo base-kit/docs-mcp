@@ -1,6 +1,6 @@
 {
   "name": "dayjs",
-  "repo": "git@github.com:dayjs/dayjs-website.git",
+  "repo": "https://github.com/dayjs/dayjs-website.git",
   "serverName": "dayjs-docs",
   "docsName": "Day.js",
   "docsRoot": "docs",

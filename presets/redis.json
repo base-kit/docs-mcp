@@ -1,6 +1,6 @@
 {
   "name": "redis",
-  "repo": "git@github.com:redis/docs.git",
+  "repo": "https://github.com/redis/docs.git",
   "serverName": "redis-docs",
   "docsName": "Redis",
   "docsRoot": "content",

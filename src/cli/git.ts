@@ -46,9 +46,11 @@ function runGit(
   silent?: boolean,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   return new Promise((resolve) => {
-    const child = spawn('git', args, {
-      stdio: silent ? 'pipe' : 'inherit',
-    });
+    // silent 模式必须丢弃 stdout：只读 stderr 而把 stdout 接成 pipe 时，
+    // 大仓库 pull 的 merge 输出会写满管道缓冲区导致子进程永久阻塞（曾卡死 nodejs/node）。
+    const child = silent
+      ? spawn('git', args, { stdio: ['ignore', 'ignore', 'pipe'] })
+      : spawn('git', args, { stdio: 'inherit' });
     let stderr = '';
     if (silent) {
       child.stderr?.on('data', (d) => (stderr += d.toString()));

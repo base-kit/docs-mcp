@@ -1,6 +1,6 @@
 {
   "name": "vant",
-  "repo": "git@github.com:youzan/vant.git",
+  "repo": "https://github.com/youzan/vant.git",
   "serverName": "vant-docs",
   "docsName": "Vant",
   "docsRoot": "packages/vant/docs/markdown",

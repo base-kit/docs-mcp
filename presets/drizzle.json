@@ -1,6 +1,6 @@
 {
   "name": "drizzle",
-  "repo": "git@github.com:drizzle-team/drizzle-orm-docs.git",
+  "repo": "https://github.com/drizzle-team/drizzle-orm-docs.git",
   "serverName": "drizzle-docs",
   "docsName": "Drizzle ORM",
   "docsRoot": "src/content/docs",

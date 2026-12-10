@@ -1,6 +1,6 @@
 {
   "name": "axios",
-  "repo": "git@github.com:axios/axios.git",
+  "repo": "https://github.com/axios/axios.git",
   "serverName": "axios-docs",
   "docsName": "Axios",
   "docsRoot": "docs/pages",

@@ -1,6 +1,6 @@
 {
   "name": "unocss",
-  "repo": "git@github.com:unocss/unocss.git",
+  "repo": "https://github.com/unocss/unocss.git",
   "serverName": "unocss-docs",
   "docsName": "UnoCSS",
   "docsRoot": "docs",

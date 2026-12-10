@@ -1,6 +1,6 @@
 {
   "name": "router",
-  "repo": "git@github.com:vuejs/router.git",
+  "repo": "https://github.com/vuejs/router.git",
   "serverName": "router-docs",
   "docsName": "Vue Router",
   "docsRoot": "packages/docs",

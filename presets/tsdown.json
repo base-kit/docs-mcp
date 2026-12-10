@@ -1,6 +1,6 @@
 {
   "name": "tsdown",
-  "repo": "git@github.com:rolldown/tsdown.git",
+  "repo": "https://github.com/rolldown/tsdown.git",
   "serverName": "tsdown-docs",
   "docsName": "tsdown",
   "docsRoot": "docs",

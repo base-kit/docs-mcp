@@ -1,6 +1,6 @@
 {
   "name": "elysia",
-  "repo": "git@github.com:elysiajs/documentation.git",
+  "repo": "https://github.com/elysiajs/documentation.git",
   "serverName": "elysia-docs",
   "docsName": "Elysia",
   "docsRoot": "docs",

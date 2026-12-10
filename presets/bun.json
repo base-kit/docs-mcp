@@ -1,6 +1,6 @@
 {
   "name": "bun",
-  "repo": "git@github.com:oven-sh/bun.git",
+  "repo": "https://github.com/oven-sh/bun.git",
   "serverName": "bun-docs",
   "docsName": "Bun",
   "docsRoot": "docs",

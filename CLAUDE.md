@@ -43,7 +43,7 @@ docs-mcp/                                 ← 单 npm 工程（工具源码）
 
 ## 开发规范
 
-- **TypeScript ESM**（`"type": "module"`），Node ≥22
+- **TypeScript ESM**（`"type": "module"`），Node ≥22.12
 - 内置模块一律用 `node:` 前缀（`node:fs`、`node:child_process`、`node:path`），避免与同名 npm 包冲突
 - 文件操作优先 `node:fs/promises`；CLI 内同步场景（构建/命令）用 `node:fs`
 - **双根路径（全局 npm 安装改造核心，所有路径依赖的唯一来源）**：
@@ -52,10 +52,11 @@ docs-mcp/                                 ← 单 npm 工程（工具源码）
   - **铁律**：找用户数据必须从 `src/core/paths.ts` 导入对应常量（`PACKAGES_DIR`/`DATA_DIR`/`SERVICES_DIR`/`USER_PRESETS_DIR` 等），**禁止**再写 `import.meta.dirname` 上溯或 `process.cwd()` 定位用户数据——历史多次踩坑（少写一级 / cwd 非项目根 / 全局目录不可写）。`APP_ROOT` 上溯 2 级的逻辑只在 `paths.ts` 集中一次。
 - **新增命令核对**：命令文件统一 `import { ... } from '../../core/paths.js'`（`src/cli/commands/ → ../../src/core`），不要重新发明路径基准
 - **service config 的 `sources[].root` 相对 `DATA_ROOT`**（如 `packages/vue-docs/src`），**不要**加 `../` 前缀
-- 开发模式：`npm run dev`（tsx 跑 `.ts`）；生产/全局：`npm run build` 后 `node bin/docs-mcp.mjs`（bin 跑预编译 `dist/cli/index.js`，无 tsx 运行期依赖）
-- 改 `src/` 后必须 `npm run build` 重新编译 `dist/`（`verify`/`config`/`update` 运行用 `dist/core/*`）
-- lint/format：`npm run lint` / `npm run format`（oxlint/oxfmt，仅查 `src/ bin/`）
-- 测试：`npx docs-mcp verify`（端到端 MCP 协议测试，每服务 6 项，并发 4）。本项目暂无单元测试（hybrid 索引加载耗时，端到端 verify 为主验证手段）
+- **包管理统一用 pnpm**（`pnpm-lock.yaml` 提交进 git）。禁止 `npm install`（会生成 `package-lock.json` 并绕过 lock）；Node ≥22.12、pnpm 11（`packageManager` 已声明）
+- 开发模式：`pnpm dev`（tsx 跑 `.ts`）；生产/全局：`pnpm build` 后 `node bin/docs-mcp.mjs`（bin 跑预编译 `dist/cli/index.js`，无 tsx 运行期依赖）
+- 改 `src/` 后必须 `pnpm build` 重新编译 `dist/`（`verify`/`config`/`update` 运行用 `dist/core/*`）
+- lint/format：`pnpm lint` / `pnpm format`（oxlint/oxfmt，仅查 `src/ bin/`）
+- 测试：`node bin/docs-mcp.mjs verify`（端到端 MCP 协议测试，每服务 6 项，并发 4）。本项目暂无单元测试（hybrid 索引加载耗时，端到端 verify 为主验证手段）
 
 ---
 
