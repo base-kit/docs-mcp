@@ -4,7 +4,9 @@
 
 # ===== 用户数据（packages 克隆源 + data 索引 + services service config + report 验证产物）=====
 # 全局安装后落在 ~/.docs-mcp/；仓库内仅作开发期样本，不入 git（install 时从 preset 重建）
-/packages/
+# packages/ 目录本身保留（.gitkeep 纳入版本管理），克隆进 packages/ 的上游仓库全部忽略
+/packages/*
+!/packages/.gitkeep
 /data/
 /services/
 /report/

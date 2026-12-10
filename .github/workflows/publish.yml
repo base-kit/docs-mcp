@@ -34,6 +34,5 @@ jobs:
         run: pnpm build
 
       - name: Publish to npm
+        # npm Trusted Publishing（OIDC）：无需 NPM_TOKEN，provenance 由 id-token 生成
         run: pnpm publish --access public --no-git-checks --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
