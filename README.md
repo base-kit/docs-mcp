@@ -58,7 +58,7 @@
 
 ## 30 秒上手
 
-> **环境要求**：Node.js ≥ 22.12、git。源码开发另需 pnpm ≥ 10。
+> **环境要求**：Node.js ≥ 22.12、git。源码开发另需 pnpm 11（pnpm 11.28 要求 Node ≥ 22.13）。
 > **只想要一个服务的文档？** 跳过「全量安装」，直接 `docs-mcp install vue --build` → `docs-mcp config --services vue`，1 分钟内可用。
 
 ### 方式 A · 全局安装（推荐，无需 clone 源码）

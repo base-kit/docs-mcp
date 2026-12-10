@@ -22,7 +22,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 22.12.0
+          node-version: 22.x
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -36,9 +36,6 @@ jobs:
   smoke:
     name: MCP smoke (dayjs)
     runs-on: ubuntu-latest
-    # 使用临时数据根，避免依赖仓库内样本索引；同时验证 https 克隆 → 建索引 → MCP 协议全链路
-    env:
-      DOCS_MCP_DATA: ${{ runner.temp }}/docs-mcp-data
     steps:
       - uses: actions/checkout@v7
 
@@ -50,7 +47,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 22.12.0
+          node-version: 22.x
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -59,12 +56,18 @@ jobs:
         run: pnpm build
 
       - name: Install smallest preset with index
+        env:
+          DOCS_MCP_DATA: ${{ runner.temp }}/docs-mcp-data
         run: node bin/docs-mcp.mjs install dayjs --build --no-deps
 
       - name: Verify MCP protocol (6 checks)
+        env:
+          DOCS_MCP_DATA: ${{ runner.temp }}/docs-mcp-data
         run: node bin/docs-mcp.mjs verify dayjs
 
       - name: Generate .mcp.json
+        env:
+          DOCS_MCP_DATA: ${{ runner.temp }}/docs-mcp-data
         run: |
           node bin/docs-mcp.mjs config --services dayjs -o "$RUNNER_TEMP/.mcp.json"
           grep -q '"dayjs-docs"' "$RUNNER_TEMP/.mcp.json"

@@ -11,7 +11,7 @@ pnpm dev <命令>            # 开发模式：tsx 直接跑源码，改完无需
 # 或：node bin/docs-mcp.mjs <命令>（跑已编译产物）
 ```
 
-> 下文的 `node bin/docs-mcp.mjs` 都可用 `pnpm dev` 替代；CI 使用 Node 22.12 + pnpm 11.28。
+> 下文的 `node bin/docs-mcp.mjs` 都可用 `pnpm dev` 替代；CI 使用 Node 22.x + pnpm 11.28。
 
 ## 我能贡献什么
 
