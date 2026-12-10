@@ -26,25 +26,29 @@ async function supportsVector(db: AnyOrama): Promise<boolean> {
   return ok;
 }
 
-/** 把 orama hits 映射为 SearchResult */
+/** 把 orama hits 映射为 SearchResult（按 path 去重，避免同一页面的多个 chunk 占满结果） */
 function mapResults(hits: Array<{ score: number; document: unknown }>, query: string, limit: number): SearchResult[] {
   if (hits.length === 0) return [];
   const maxScore = hits[0].score;
   const minScore = maxScore * 0.35;
-  return hits
-    .filter((h) => h.score >= minScore)
-    .slice(0, limit)
-    .map((hit) => {
-      const doc = hit.document as unknown as DocChunk;
-      return {
-        title: doc.title,
-        path: doc.path,
-        category: doc.category,
-        headings: doc.headings,
-        excerpt: generateExcerpt(doc.content, query, 500),
-        score: hit.score,
-      };
+  const seen = new Set<string>();
+  const results: SearchResult[] = [];
+  for (const hit of hits) {
+    if (hit.score < minScore) continue;
+    const doc = hit.document as unknown as DocChunk;
+    if (seen.has(doc.path)) continue;
+    seen.add(doc.path);
+    results.push({
+      title: doc.title,
+      path: doc.path,
+      category: doc.category,
+      headings: doc.headings,
+      excerpt: generateExcerpt(doc.content, query, 500),
+      score: hit.score,
     });
+    if (results.length >= limit) break;
+  }
+  return results;
 }
 
 /** 搜索文档：hybrid 索引走 BM25+向量融合（根治语义跑偏），fulltext 索引降级纯 BM25 */
@@ -59,7 +63,8 @@ export async function searchDocs(
     where['category'] = category;
   }
   const whereCond = Object.keys(where).length > 0 ? where : undefined;
-  const fetchLimit = Math.max(limit * 3, 15);
+  // 多取一些候选：同一页面可能命中多个 chunk，去重后仍要有足够的不同页面
+  const fetchLimit = Math.max(limit * 5, 25);
   const boost = { title: 5, headings: 3, content: 1 };
 
   if (await supportsVector(db)) {

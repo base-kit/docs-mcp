@@ -38,6 +38,8 @@ export const BUILTIN_PRESETS_DIR = path.join(APP_ROOT, 'presets');
 export const TEMPLATES_DIR = path.join(APP_ROOT, 'templates');
 /** .mcp.json 模板（只读，跟包发布） */
 export const MCP_TEMPLATE = path.join(APP_ROOT, '.mcp.json.template');
+/** golden query 数据集（检索质量评测） */
+export const EVAL_DATASET = path.join(APP_ROOT, 'eval', 'golden.json');
 /** 预编译内核入口（运行期 server / 构建期 build-index） */
 export const SERVER_JS = path.join(APP_ROOT, 'dist', 'core', 'server.js');
 export const HUB_SERVER_JS = path.join(APP_ROOT, 'dist', 'core', 'hub-server.js');

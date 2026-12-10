@@ -49,7 +49,7 @@
 | 维度 | 现状 |
 |---|---|
 | **预制开源项目** | 22（vue / vite / pinia / bun / drizzle / redis …）— 可随时 `add` / `remove` 增删 |
-| **CLI 命令数** | 10：`install` / `add` / `remove` / `build` / `config` / `list` / `preset` / `verify` / `update` / `serve` |
+| **CLI 命令数** | 11：`install` / `add` / `remove` / `build` / `config` / `list` / `preset` / `verify` / `eval` / `update` / `serve` |
 | **标准工具数（每服务）** | 4：`search_/get_/list_/grep_` |
 | **共享内核** | `src/core/`（TypeScript ESM，Orama 3.1 + 可选 `all-MiniLM-L6-v2` 向量融合） |
 | **预制清单** | `presets/*.json`（每服务一文件，diff 友好） |
@@ -96,7 +96,7 @@ docs-mcp config
 
 ---
 
-## 10 个命令一览
+## 11 个命令一览
 
 | 命令 | 用途 |
 |---|---|
@@ -108,6 +108,7 @@ docs-mcp config
 | `list` | 列出预制 / 已安装 / 已构建服务 |
 | `preset <action> [name]` | 浏览预制（`list` / `show <name>`） |
 | `verify [services...]` | 跑 MCP 协议测试 + 生成 HTML 验证报告 |
+| `eval [services...]` | golden query 检索质量评测（hit@k / MRR），生成 Markdown/JSON 报告 |
 | `update [services...]` | 拉取最新文档源码 + 重建索引（git pull + build，`--force` 重克隆 / `--verify` 验证） |
 | `serve [service]` | 运行 MCP stdio server；`--all` 为聚合模式（单进程服务全部已构建服务） |
 
@@ -125,6 +126,7 @@ docs-mcp config
 | 新增一个开源项目 | `docs-mcp add <repo-url> --interactive` |
 | 看装了哪些 / 哪些有索引 | `docs-mcp list` / `docs-mcp list --built` |
 | 检查 MCP 是否真的可用 | `docs-mcp verify`（生成 HTML 报告） |
+| 评估检索质量 | `docs-mcp eval`（报告在 `report/golden-eval.md`） |
 | 换机器 / 换项目复用 | 拷走 `~/.docs-mcp/`，再在新项目跑一次 `docs-mcp config` |
 
 ---
@@ -153,6 +155,7 @@ docs-mcp-local/                                ← 本仓库（单 Node 工程�
 │       ├── schema.ts                         ← Preset 类型 + zod 校验
 │       └── loader.ts                         ← 读 presets/*.json
 ├── presets/                                  ← 预制清单（每服务一文件，提交进 git）
+├── eval/                                     ← golden query 数据集（检索质量评测）
 ├── services/                                 ← service config（install/add 自动生成）
 ├── templates/consumer/                       ← 消费方规范模板（CLAUDE.md + mcp-refs/，config --with-claude-md 输出）
 ├── data/                                     ← 索引产物（git ignored，可重建）
@@ -427,6 +430,44 @@ docs-mcp serve vue
 
 ---
 
+## Golden query 评测
+
+`verify` 验证 MCP 协议是否可用；`eval` 验证**检索质量**。数据集在 `eval/golden.json`：
+
+```json
+{
+  "queries": [
+    { "service": "vue", "query": "computed properties", "expect": ["guide/essentials/computed"], "type": "natural" },
+    { "service": "vue", "query": "Computed Properties", "expect": ["guide/essentials/computed"], "type": "title" }
+  ]
+}
+```
+
+```bash
+docs-mcp eval                       # 全部服务（165 条查询 / 22 服务）
+docs-mcp eval vue vite redis        # 只评测指定服务
+docs-mcp eval --limit 10            # 每次检索取前 10 条
+docs-mcp eval --dataset ./my.json   # 自定义数据集
+```
+
+指标：`hit@k` = 期望页面是否出现在前 k 条；`MRR` = 首个命中排名的倒数均值（未命中记 0）。
+
+当前基线（2026-12，165 条查询，K=5）：
+
+| 范围 | 查询数 | hit@1 | hit@3 | hit@5 | MRR |
+|---|---:|---:|---:|---:|---:|
+| 全部 | 165 | 84.8% | 98.2% | 98.2% | 0.911 |
+| natural（人工标注） | 55 | 78.2% | 94.5% | 94.5% | 0.855 |
+| title（自动基线） | 110 | 88.2% | 100% | 100% | 0.939 |
+
+报告：`report/golden-eval.md` + `report/golden-eval.json`（含未命中样例与实际 top3）。
+
+已知短板：Redis 精确命令名（`SET` / `EXPIRE`）会被“版本命令列表”页压过；OXC 规则页标题带 `| Oxlint` 后缀、内容高度重叠。这两类需要针对性的索引/排序优化。
+
+> 本轮评测驱动了一项检索修复：结果按 `path` 去重（同一页面多个 chunk 不再占满结果）。同一数据集 A/B：hit@3 95.8% → 98.2%，MRR 0.905 → 0.911。
+
+---
+
 ## 常见问题排查
 
 ### Claude Code 里看不到 `search_*` 工具
@@ -457,6 +498,7 @@ docs-mcp serve vue
 | **redis hybrid 内存** | 运行期约 1.5 GB |
 | **Claude Code 启动** | 分服务模式：22 个 server 并发启动约 2.9s、常驻约 2.8GB；聚合模式（`config --hub`）1 个进程约 0.19s、空闲约 83MB |
 | **Hub 首次访问** | 单个服务首次查询需加载索引（redis ≈1.9s）；LRU 默认 2，`DOCS_MCP_HUB_CACHE` 可调；暂不支持跨服务统一搜索 |
+| **评测基线** | `title` 查询由页面标题自动生成，上游改版后 `eval/golden.json` 的 path 可能漂移；`natural` 查询需随文档演进维护 |
 | **平台** | macOS / Linux 验证；Windows 需 Git Bash 或 WSL |
 | **文档陈旧检测** | `data/<svc>/manifest.json` 含 `gitCommit` + 文件签名，启动时自动比对并提示过期。订阅 release：`docs-mcp update <svc>`（git pull + 重建索引） |
 | **升级工具** | `npm update -g @easy-base/docs-mcp`（只更新代码，不碰 `~/.docs-mcp/`） |

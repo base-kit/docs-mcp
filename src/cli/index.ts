@@ -1,6 +1,6 @@
 /**
  * docs-mcp CLI 入口
- * 子命令：install / config / add / remove / build / list / preset / verify / update / serve
+ * 子命令：install / config / add / remove / build / list / preset / verify / eval / update / serve
  */
 import { Command } from 'commander';
 import fs from 'node:fs';
@@ -13,6 +13,7 @@ import { buildCommand } from './commands/build.js';
 import { listCommand } from './commands/list.js';
 import { presetCommand } from './commands/preset.js';
 import { verifyCommand } from './commands/verify.js';
+import { evalCommand } from './commands/eval.js';
 import { updateCommand } from './commands/update.js';
 import { serveCommand } from './commands/serve.js';
 import { log } from './log.js';
@@ -99,6 +100,14 @@ program
   .option('--hub', '验证聚合 server（单进程 + 5 工具）')
   .option('-o, --output <dir>', '报告输出目录', './report')
   .action(verifyCommand);
+
+program
+  .command('eval [services...]')
+  .description('跑 golden query 检索质量评测（hit@k / MRR），生成报告')
+  .option('--dataset <path>', '数据集路径（默认内置 eval/golden.json）')
+  .option('-o, --output <dir>', '报告输出目录', './report')
+  .option('--limit <n>', '每次检索返回条数（默认 5）', '5')
+  .action(evalCommand);
 
 program
   .command('update [services...]')

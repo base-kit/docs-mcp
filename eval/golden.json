@@ -1,0 +1,1349 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-10T08:00:23.917Z",
+  "note": "title queries are auto-derived from page titles; natural queries are curated",
+  "queries": [
+    {
+      "service": "axios",
+      "query": "cancellation",
+      "expect": [
+        "advanced/cancellation"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "axios",
+      "query": "config defaults",
+      "expect": [
+        "advanced/config-defaults"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "axios",
+      "query": "interceptors",
+      "expect": [
+        "advanced/interceptors"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "axios",
+      "query": "Adapters",
+      "expect": [
+        "advanced/adapters"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "axios",
+      "query": "Error handling",
+      "expect": [
+        "advanced/error-handling"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "axios",
+      "query": "JavaScript examples",
+      "expect": [
+        "getting-started/examples/commonjs"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "axios",
+      "query": "Request aliases",
+      "expect": [
+        "advanced/request-method-aliases"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "axios",
+      "query": "Semantic versioning",
+      "expect": [
+        "misc/semver"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "bun",
+      "query": "http server",
+      "expect": [
+        "runtime/http/server"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "bun",
+      "query": "sqlite database",
+      "expect": [
+        "runtime/sqlite"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "bun",
+      "query": "test coverage",
+      "expect": [
+        "guides/test/coverage",
+        "test/code-coverage"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "bun",
+      "query": "workspaces monorepo",
+      "expect": [
+        "guides/install/workspaces"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "bun",
+      "query": "Convert a ReadableStream to JSON",
+      "expect": [
+        "guides/streams/to-json"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "bun",
+      "query": "esbuild",
+      "expect": [
+        "bundler/esbuild"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "bun",
+      "query": "Extract social share images and Open Graph tags",
+      "expect": [
+        "guides/html-rewriter/extract-social-meta"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "bun",
+      "query": "TypeScript 6 and 7",
+      "expect": [
+        "typescript-6"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "bun",
+      "query": "Use isolated installs",
+      "expect": [
+        "pm/isolated-installs"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "dayjs",
+      "query": "difference between dates",
+      "expect": [
+        "display/difference"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "dayjs",
+      "query": "format date",
+      "expect": [
+        "display/format"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "dayjs",
+      "query": "timezone plugin",
+      "expect": [
+        "plugin/timezone"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "dayjs",
+      "query": "Browser",
+      "expect": [
+        "installation/browser"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "dayjs",
+      "query": "Calendar",
+      "expect": [
+        "customization/calendar"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "dayjs",
+      "query": "Humanize",
+      "expect": [
+        "durations/humanize"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "dayjs",
+      "query": "IsYesterday",
+      "expect": [
+        "plugin/is-yesterday"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "dayjs",
+      "query": "Time Zone",
+      "expect": [
+        "timezone/timezone"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "drizzle",
+      "query": "drizzle kit migrations",
+      "expect": [
+        "pg/kit-overview",
+        "mysql/kit-overview",
+        "mssql/kit-overview",
+        "sqlite/kit-overview",
+        "pg/migrations"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "drizzle",
+      "query": "relations",
+      "expect": [
+        "pg/relations-schema-declaration",
+        "mysql/relations-schema-declaration",
+        "mssql/relations-schema-declaration",
+        "sqlite/relations-schema-declaration",
+        "cockroach/relations-schema-declaration",
+        "pg/relations"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "drizzle",
+      "query": "sql select",
+      "expect": [
+        "pg/select",
+        "mysql/select",
+        "mssql/select",
+        "sqlite/select",
+        "cockroach/select"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "drizzle",
+      "query": "transactions",
+      "expect": [
+        "pg/transactions",
+        "mysql/transactions",
+        "mssql/transactions",
+        "sqlite/transactions",
+        "cockroach/transactions"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "drizzle",
+      "query": "Drizzle with Xata",
+      "expect": [
+        "tutorials/drizzle-with-xata"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "drizzle",
+      "query": "Get Started with Drizzle and PlanetScale Postgres",
+      "expect": [
+        "get-started/planetscale-postgres-new"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "drizzle",
+      "query": "Magical `sql` operator 🪄",
+      "expect": [
+        "cockroach/sql"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "drizzle",
+      "query": "Set up your AI agent",
+      "expect": [
+        "agents"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "drizzle",
+      "query": "Upsert Query",
+      "expect": [
+        "guides/upsert"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "element-plus",
+      "query": "date picker",
+      "expect": [
+        "component/date-picker"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "element-plus",
+      "query": "form",
+      "expect": [
+        "component/form"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "element-plus",
+      "query": "table",
+      "expect": [
+        "component/table"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "element-plus",
+      "query": "A Vue 3 UI Framework",
+      "expect": [
+        "index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "element-plus",
+      "query": "Affix",
+      "expect": [
+        "component/affix"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "element-plus",
+      "query": "DatePicker",
+      "expect": [
+        "component/date-picker"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "element-plus",
+      "query": "Pagination",
+      "expect": [
+        "component/pagination"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "element-plus",
+      "query": "Tooltip",
+      "expect": [
+        "component/tooltip"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "elysia",
+      "query": "validation",
+      "expect": [
+        "essential/validation",
+        "tutorial/getting-started/validation/index",
+        "tutorial/patterns/validation-error/index"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "elysia",
+      "query": "At a glance",
+      "expect": [
+        "at-glance"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "elysia",
+      "query": "Better Auth",
+      "expect": [
+        "integrations/better-auth"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "elysia",
+      "query": "Congratulations!",
+      "expect": [
+        "tutorial/whats-next"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "elysia",
+      "query": "OpenAPI",
+      "expect": [
+        "tutorial/features/openapi/index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "elysia",
+      "query": "TypeScript",
+      "expect": [
+        "patterns/typescript"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "nginx",
+      "query": "content caching",
+      "expect": [
+        "nginx/admin-guide/content-cache/content-caching"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "nginx",
+      "query": "reverse proxy",
+      "expect": [
+        "nginx/admin-guide/web-server/reverse-proxy"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "nginx",
+      "query": "ssl termination",
+      "expect": [
+        "nginx/admin-guide/security-controls/terminating-ssl-http"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "nginx",
+      "query": "Configure F5 WAF for NGINX",
+      "expect": [
+        "f5ads/platform/app-protect/configure-waf"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "nginx",
+      "query": "F5 NGINX Product Documentation",
+      "expect": [
+        "_index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "nginx",
+      "query": "Securing HTTP Traffic to Upstream Servers",
+      "expect": [
+        "nginx/admin-guide/security-controls/securing-http-traffic-upstream"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "nginx",
+      "query": "Set-Misc",
+      "expect": [
+        "nginx/admin-guide/dynamic-modules/set-misc"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "nginx",
+      "query": "Shortcode report",
+      "expect": [
+        "stats"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "node",
+      "query": "environment variables",
+      "expect": [
+        "environment_variables"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "node",
+      "query": "file system",
+      "expect": [
+        "fs"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "node",
+      "query": "worker threads",
+      "expect": [
+        "worker_threads"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "node",
+      "query": "C++ addons",
+      "expect": [
+        "addons"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "node",
+      "query": "Diagnostics Channel",
+      "expect": [
+        "diagnostics_channel"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "node",
+      "query": "Inspector",
+      "expect": [
+        "inspector"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "node",
+      "query": "SQLite",
+      "expect": [
+        "sqlite"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "node",
+      "query": "Worker threads",
+      "expect": [
+        "worker_threads"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "oxc",
+      "query": "oxlint config",
+      "expect": [
+        "guide/usage/linter/config-file-reference"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "oxc",
+      "query": "Debugging",
+      "expect": [
+        "contribute/debugging"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "oxc",
+      "query": "Global Variable Replacement",
+      "expect": [
+        "guide/usage/transformer/global-variable-replacement"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "oxc",
+      "query": "Oxlint Configuration File",
+      "expect": [
+        "guide/usage/linter/generated-config"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "oxc",
+      "query": "Projects Using Oxc",
+      "expect": [
+        "guide/projects"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "oxc",
+      "query": "Terminology",
+      "expect": [
+        "learn/terminology"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pinia",
+      "query": "getters",
+      "expect": [
+        "core-concepts/getters"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pinia",
+      "query": "plugins",
+      "expect": [
+        "core-concepts/plugins"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pinia",
+      "query": "state management",
+      "expect": [
+        "core-concepts/state"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pinia",
+      "query": "storeToRefs",
+      "expect": [
+        "core-concepts/index",
+        "core-concepts/getters"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pinia",
+      "query": "Cookbook",
+      "expect": [
+        "cookbook/index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pinia",
+      "query": "Dealing with Composables",
+      "expect": [
+        "cookbook/composables"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pinia",
+      "query": "Plugins",
+      "expect": [
+        "core-concepts/plugins"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pinia",
+      "query": "Server Side Rendering (SSR)",
+      "expect": [
+        "ssr/index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pinia",
+      "query": "VS Code Snippets",
+      "expect": [
+        "cookbook/vscode-snippets"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pnpm",
+      "query": "catalog",
+      "expect": [
+        "catalogs"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pnpm",
+      "query": "filtering",
+      "expect": [
+        "filtering"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pnpm",
+      "query": "workspace",
+      "expect": [
+        "workspaces"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "pnpm",
+      "query": "Aliases",
+      "expect": [
+        "aliases"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pnpm",
+      "query": "Limitations",
+      "expect": [
+        "limitations"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pnpm",
+      "query": "pnpm install-test",
+      "expect": [
+        "cli/install-test"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pnpm",
+      "query": "pnpm star",
+      "expect": [
+        "cli/star"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "pnpm",
+      "query": "Workspace",
+      "expect": [
+        "workspaces"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "redis",
+      "query": "acl cat",
+      "expect": [
+        "commands/acl-cat"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "redis",
+      "query": "expire command",
+      "expect": [
+        "commands/expire"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "redis",
+      "query": "key eviction",
+      "expect": [
+        "develop/reference/eviction/index"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "redis",
+      "query": "set command",
+      "expect": [
+        "commands/set"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "redis",
+      "query": "AI Agent Resources",
+      "expect": [
+        "ai-agent-resources"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "redis",
+      "query": "LATENCY HISTORY",
+      "expect": [
+        "commands/latency-history"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "redis",
+      "query": "Manage skills",
+      "expect": [
+        "develop/ai/context-engine/agent-playbooks/manage-skills"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "redis",
+      "query": "Scalability",
+      "expect": [
+        "develop/data-types/vector-sets/scalability"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "redis",
+      "query": "Vercel",
+      "expect": [
+        "integrate/vercel-redis/_index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "rolldown",
+      "query": "plugin api",
+      "expect": [
+        "apis/plugin-api"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "rolldown",
+      "query": "Configure Inline Chunks",
+      "expect": [
+        "prompts/inline-chunks"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "rolldown",
+      "query": "Credits",
+      "expect": [
+        "README"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "rolldown",
+      "query": "Entry Name",
+      "expect": [
+        "glossary/entry-name"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "rolldown",
+      "query": "External Modules",
+      "expect": [
+        "in-depth/external-modules"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "rolldown",
+      "query": "Inject Plugin",
+      "expect": [
+        "builtin-plugins/inject"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "router",
+      "query": "lazy loading routes",
+      "expect": [
+        "guide/advanced/lazy-loading"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "router",
+      "query": "navigation guards",
+      "expect": [
+        "guide/advanced/navigation-guards"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "router",
+      "query": "`defineBasicLoader()`",
+      "expect": [
+        "data-loaders/basic/index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "router",
+      "query": "Active links",
+      "expect": [
+        "guide/essentials/active-links"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "router",
+      "query": "Introduction",
+      "expect": [
+        "introduction"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "router",
+      "query": "Vue Router and the Composition API",
+      "expect": [
+        "guide/advanced/composition-api"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "router",
+      "query": "VUE_ROUTER_B0032: Conflicting files for the same route",
+      "expect": [
+        "errors/vue_router_b0032"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "sass",
+      "query": "mixin",
+      "expect": [
+        "documentation/at-rules/mixin",
+        "documentation/values/mixins"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "sass",
+      "query": "Breaking Change: Color Functions",
+      "expect": [
+        "documentation/breaking-changes/color-functions"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "sass",
+      "query": "Breaking Change: Private Configuration",
+      "expect": [
+        "documentation/breaking-changes/with-private"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "sass",
+      "query": "Community Guidelines",
+      "expect": [
+        "community-guidelines"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "sass",
+      "query": "Ruby Sass",
+      "expect": [
+        "ruby-sass"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "sass",
+      "query": "Style Rules",
+      "expect": [
+        "documentation/style-rules/index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "tsdown",
+      "query": "config file",
+      "expect": [
+        "options/config-file"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "tsdown",
+      "query": "Benchmark",
+      "expect": [
+        "advanced/benchmark"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "tsdown",
+      "query": "Command Line Interface",
+      "expect": [
+        "reference/cli"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "tsdown",
+      "query": "Executable",
+      "expect": [
+        "options/exe"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "tsdown",
+      "query": "Migrate from tsup",
+      "expect": [
+        "guide/migrate-from-tsup"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "tsdown",
+      "query": "Source Maps",
+      "expect": [
+        "options/sourcemap"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "unocss",
+      "query": "shortcuts",
+      "expect": [
+        "config/shortcuts"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "unocss",
+      "query": "Autocomplete",
+      "expect": [
+        "config/autocomplete"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "unocss",
+      "query": "LSP Support for UnoCSS",
+      "expect": [
+        "integrations/lsp"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "unocss",
+      "query": "MDC Extractor",
+      "expect": [
+        "extractors/mdc"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "unocss",
+      "query": "Official Packages",
+      "expect": [
+        "presets/index"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "unocss",
+      "query": "Variant group transformer",
+      "expect": [
+        "transformers/variant-group"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vant",
+      "query": "Advanced Usage",
+      "expect": [
+        "advanced-usage.en-US"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vant",
+      "query": "Composables",
+      "expect": [
+        "vant-use-intro.en-US"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vant",
+      "query": "Upgrade from v2 to v3",
+      "expect": [
+        "migrate-from-v2.en-US"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vant",
+      "query": "useCustomFieldValue",
+      "expect": [
+        "use-custom-field-value.en-US"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vant",
+      "query": "useRect",
+      "expect": [
+        "use-rect.en-US"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vite",
+      "query": "build target",
+      "expect": [
+        "config/build-options"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vite",
+      "query": "configuring vite",
+      "expect": [
+        "config/index"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vite",
+      "query": "plugin api",
+      "expect": [
+        "guide/api-plugin"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vite",
+      "query": "server proxy",
+      "expect": [
+        "config/server-options"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vite",
+      "query": "Acknowledgements",
+      "expect": [
+        "acknowledgements"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vite",
+      "query": "JavaScript API",
+      "expect": [
+        "guide/api-javascript"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vite",
+      "query": "Meet the Team",
+      "expect": [
+        "team"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vite",
+      "query": "Migration from v7",
+      "expect": [
+        "guide/migration"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vite",
+      "query": "Server Options",
+      "expect": [
+        "config/server-options"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vitest",
+      "query": "coverage",
+      "expect": [
+        "guide/coverage"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vitest",
+      "query": "mocking functions",
+      "expect": [
+        "guide/mocking/functions"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vitest",
+      "query": "mocking modules",
+      "expect": [
+        "guide/mocking/modules"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vitest",
+      "query": "environmentOptions",
+      "expect": [
+        "config/environmentoptions"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vitest",
+      "query": "Mocking Dates",
+      "expect": [
+        "guide/mocking/dates"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vitest",
+      "query": "Remove UnoCSS - Migration Complete",
+      "expect": [
+        "todo"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vitest",
+      "query": "Vitest Docs Guide",
+      "expect": [
+        "AGENTS"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vitest",
+      "query": "vmMemoryLimit",
+      "expect": [
+        "config/vmmemorylimit"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue",
+      "query": "component v-model",
+      "expect": [
+        "guide/components/v-model"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vue",
+      "query": "computed properties",
+      "expect": [
+        "guide/essentials/computed"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vue",
+      "query": "provide inject",
+      "expect": [
+        "guide/components/provide-inject"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vue",
+      "query": "watchers",
+      "expect": [
+        "guide/essentials/watchers"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vue",
+      "query": "Code Of Conduct",
+      "expect": [
+        "about/coc"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue",
+      "query": "Component v-model",
+      "expect": [
+        "guide/components/v-model"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue",
+      "query": "Lifecycle and Template Refs",
+      "expect": [
+        "tutorial/src/step-9/description"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue",
+      "query": "Reactivity API: Utilities",
+      "expect": [
+        "api/reactivity-utilities"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue",
+      "query": "Routing",
+      "expect": [
+        "guide/scaling-up/routing"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "fallbacking",
+      "expect": [
+        "guide/essentials/fallback"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "pluralization",
+      "expect": [
+        "guide/essentials/pluralization"
+      ],
+      "type": "natural"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "Component Interpolation",
+      "expect": [
+        "guide/advanced/component"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "Components",
+      "expect": [
+        "api/v11/component"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "Custom Directive",
+      "expect": [
+        "guide/v11/advanced/directive"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "Datetime Formatting",
+      "expect": [
+        "guide/essentials/datetime"
+      ],
+      "type": "title"
+    },
+    {
+      "service": "vue-i18n",
+      "query": "Nuxt integration",
+      "expect": [
+        "guide/integrations/nuxt"
+      ],
+      "type": "title"
+    }
+  ]
+}
