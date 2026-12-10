@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import prompts from 'prompts';
 import { log } from '../log.js';
-import { generateMcpConfig, detectRoot, exportConsumerFiles } from '../mcp-config.js';
+import { generateMcpConfig, generateHubConfig, detectRoot, exportConsumerFiles } from '../mcp-config.js';
 import { listPresetNames, getPreset } from '../../preset/loader.js';
 import { DATA_DIR } from '../../core/paths.js';
 
@@ -16,6 +16,7 @@ interface ConfigOpts {
   services?: string;
   withClaudeMd?: boolean;
   absolute?: boolean;
+  hub?: boolean;
 }
 
 export async function configCommand(opts: ConfigOpts): Promise<void> {
@@ -65,15 +66,39 @@ export async function configCommand(opts: ConfigOpts): Promise<void> {
     process.exit(1);
   }
 
-  const out = generateMcpConfig({
-    services: selected,
-    rootPath,
-    output: opts.output,
-    absolute: opts.absolute,
-  });
-  log.success(`已生成 ${out}`);
-  log.info(`包含 ${selected.length} 个服务：${selected.join(', ')}`);
-  log.info(opts.absolute ? '模式：绝对路径（node <root>/dist/core/server.js）' : '模式：可移植命令（docs-mcp serve），需 docs-mcp 在 PATH（全局安装或 npm link）');
+  let out: string;
+  if (opts.hub) {
+    out = generateHubConfig({
+      services: selected,
+      all: selected.length === built.length,
+      rootPath,
+      output: opts.output,
+      absolute: opts.absolute,
+    });
+    log.success(`已生成 ${out}`);
+    log.info(
+      `聚合模式：1 个 server block，覆盖 ${selected.length} 个服务（list_services + 4 个带 service 参数的工具）`,
+    );
+    log.info(
+      opts.absolute
+        ? '模式：绝对路径（node <root>/dist/core/hub-server.js）'
+        : '模式：可移植命令（docs-mcp serve --all），需 docs-mcp 在 PATH（全局安装或 npm link）',
+    );
+  } else {
+    out = generateMcpConfig({
+      services: selected,
+      rootPath,
+      output: opts.output,
+      absolute: opts.absolute,
+    });
+    log.success(`已生成 ${out}`);
+    log.info(`包含 ${selected.length} 个服务：${selected.join(', ')}`);
+    log.info(
+      opts.absolute
+        ? '模式：绝对路径（node <root>/dist/core/server.js）'
+        : '模式：可移植命令（docs-mcp serve），需 docs-mcp 在 PATH（全局安装或 npm link）',
+    );
+  }
 
   // 可选：一并输出消费方 CLAUDE.md + 选中服务 mcp-refs 到目标项目
   if (opts.withClaudeMd) {

@@ -74,6 +74,7 @@ program
   .option('--services <list>', '逗号分隔的服务列表')
   .option('--with-claude-md', '一并输出消费方 CLAUDE.md + 选中服务 mcp-refs 到目标项目 .claude/')
   .option('--absolute', '生成绝对路径块（node <root>/dist/core/server.js），默认 docs-mcp serve 可移植块')
+  .option('--hub', '聚合模式：1 个 server block 服务全部/所选服务（单进程 + 5 工具）')
   .action(configCommand);
 
 program
@@ -95,6 +96,7 @@ program
   .command('verify [services...]')
   .description('对每个已构建服务跑 MCP 协议测试，生成 HTML 验证报告')
   .option('--all', '验证全部已构建服务（默认行为）')
+  .option('--hub', '验证聚合 server（单进程 + 5 工具）')
   .option('-o, --output <dir>', '报告输出目录', './report')
   .action(verifyCommand);
 
@@ -107,8 +109,10 @@ program
   .action(updateCommand);
 
 program
-  .command('serve <service>')
-  .description('运行 MCP stdio server（.mcp.json 注册入口，内部 spawn dist/core/server.js）')
+  .command('serve [service]')
+  .description('运行 MCP stdio server（单服务；--all 为单进程聚合全部已构建服务）')
+  .option('--all', '聚合模式：一个进程服务全部已构建服务（索引懒加载）')
+  .option('--services <list>', '聚合模式下仅加载指定服务，逗号分隔')
   .action(serveCommand);
 
 // 默认无子命令时显示 help

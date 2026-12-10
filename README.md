@@ -22,6 +22,7 @@
 - **可扩展**：22 个内置预制 + `add <url>` 一键接入任意开源项目文档；fork 出你自己的文档组合分享给团队
 - **全局安装**：`npm i -g @easy-base/docs-mcp` 即用，无需 clone 源码；数据与代码分离，`npm update -g` 升级不丢索引
 - **标准 MCP**：4 个统一工具（`search_` / `get_` / `list_` / `grep_`），Claude Code / Cursor 等任何 MCP 客户端即装即用
+- **单进程聚合（Hub）**：全部服务合并为 1 个 MCP server / 5 个工具，索引懒加载；本机实测启动 2.9s → 0.19s，空闲内存 2.8GB → 83MB
 
 ## 👥 适合谁
 
@@ -108,7 +109,7 @@ docs-mcp config
 | `preset <action> [name]` | 浏览预制（`list` / `show <name>`） |
 | `verify [services...]` | 跑 MCP 协议测试 + 生成 HTML 验证报告 |
 | `update [services...]` | 拉取最新文档源码 + 重建索引（git pull + build，`--force` 重克隆 / `--verify` 验证） |
-| `serve <service>` | 运行 MCP stdio server（`.mcp.json` 注册入口，内部 spawn `dist/core/server.js`） |
+| `serve [service]` | 运行 MCP stdio server；`--all` 为聚合模式（单进程服务全部已构建服务） |
 
 每个命令支持 `--help` 查看完整选项。
 
@@ -118,6 +119,7 @@ docs-mcp config
 |---|---|
 | 先试一个服务（最快） | `docs-mcp install vue --build` → `docs-mcp config --services vue` |
 | 全量安装 22 个预制 | `docs-mcp install --build` |
+| 一个 MCP 入口服务全部文档 | `docs-mcp config --hub --all -o .mcp.json` |
 | 给项目只接 Vue 相关文档 | `docs-mcp config --services vue,vite,pinia -o /path/to/project/.mcp.json` |
 | 文档过期，更新到上游最新 | `docs-mcp update --all`（浅克隆 pull 失败时加 `--force`） |
 | 新增一个开源项目 | `docs-mcp add <repo-url> --interactive` |
@@ -142,8 +144,10 @@ docs-mcp-local/                                ← 本仓库（单 Node 工程�
 │   ├── core/                                 ← 共享内核
 │   │   ├── indexer.ts                        ← 文件收集 + Markdown 切块 + 清理
 │   │   ├── embed.ts                          ← all-MiniLM-L6-v2（hf-mirror 镜像）
-│   │   ├── server.ts                         ← MCP stdio server
+│   │   ├── server.ts                         ← 单服务 MCP stdio server
+│   │   ├── hub-server.ts                     ← 聚合 MCP server（单进程 + 懒加载）
 │   │   ├── tools.ts                          ← 4 工具实现
+│   │   ├── runtime.ts / format.ts            ← 索引加载 / 输出格式化（两种 server 共用）
 │   │   ├── manifest.ts / config.ts / types.ts / build-index.ts
 │   └── preset/                               ← preset 类型
 │       ├── schema.ts                         ← Preset 类型 + zod 校验
@@ -346,6 +350,36 @@ docs-mcp config --services vue,vite --with-claude-md --absolute -o .mcp.json
 
 把这个文件**放到需要 AI 辅助的项目根目录**（或 `~/.claude/`），重启 Claude Code 即可。
 
+### 聚合模式（Hub）：一个进程服务全部文档
+
+22 个服务分别注册会启动 22 个进程、暴露 88 个工具（本机实测并发启动约 2.9s、常驻约 2.8GB）。聚合模式把它们合并成 **1 个 MCP server / 5 个工具**：
+
+```bash
+# 生成聚合 .mcp.json（全部已构建服务）
+docs-mcp config --hub --all -o .mcp.json
+# 只聚合部分服务
+docs-mcp config --hub --services vue,vite,pinia -o .mcp.json
+# 手动运行
+docs-mcp serve --all
+```
+
+工具变为（都带 `service` 参数）：
+
+| 工具 | 说明 |
+|---|---|
+| `list_services` | 列出可用服务（名称 / 文档名 / 模式 / 构建信息） |
+| `search_docs` | `search_docs(service, query, category?, limit?)` |
+| `get_doc` | `get_doc(service, path)` |
+| `list_doc_sections` | `list_doc_sections(service, category?)` |
+| `grep_docs` | `grep_docs(service, pattern, category?, limit?)` |
+
+行为与限制：
+
+- **懒加载**：首次访问某服务才读索引（本机 dayjs ≈12ms，redis ≈1.9s），之后走缓存。
+- **LRU 限制内存**：默认常驻 2 个服务；`DOCS_MCP_HUB_CACHE=1` 可降到 1（redis 单服务约 2GB）。
+- **单服务范围**：一次搜索只查一个服务（先 `list_services` 再选），暂不支持跨服务合并排序。
+- 旧的分服务 `.mcp.json` 仍可用，两种模式并存，按需选择。
+
 **`--with-claude-md`（消费方规范交付）**：
 
 docs-mcp 仓库自身的 `CLAUDE.md` 是**工具开发规范**；消费方项目（用这些 MCP 服务查文档写 Vue/Vite 代码）需要的规范在 `templates/consumer/`。加 `--with-claude-md` 后，`config` 会把消费方 `CLAUDE.md` + 选中服务的 `mcp-refs/*.md`（路径速查表）一并输出到目标项目，开箱即得「先查 MCP 文档再写代码」的强约束规范。若目标已有 `CLAUDE.md`，消费方规范输出为 `CLAUDE.docs-mcp.md`（不覆盖，可手动合并或 `@import`）。
@@ -421,7 +455,8 @@ docs-mcp serve vue
 | **数据位置** | 所有用户数据在 `~/.docs-mcp/`（`DOCS_MCP_DATA` 可覆盖），与包安装位置分离，升级不丢 |
 | **Hybrid 模型下载** | 首次启用 hybrid 需联网从 `hf-mirror.com`（不是 `huggingface.co`，公司内网）拉 `all-MiniLM-L6-v2`（约 23 MB，缓存在 `~/.docs-mcp/models/`） |
 | **redis hybrid 内存** | 运行期约 1.5 GB |
-| **Claude Code 启动** | 所有 stdio server 同时 spawn 约需 8-12 秒（与服务数成正比） |
+| **Claude Code 启动** | 分服务模式：22 个 server 并发启动约 2.9s、常驻约 2.8GB；聚合模式（`config --hub`）1 个进程约 0.19s、空闲约 83MB |
+| **Hub 首次访问** | 单个服务首次查询需加载索引（redis ≈1.9s）；LRU 默认 2，`DOCS_MCP_HUB_CACHE` 可调；暂不支持跨服务统一搜索 |
 | **平台** | macOS / Linux 验证；Windows 需 Git Bash 或 WSL |
 | **文档陈旧检测** | `data/<svc>/manifest.json` 含 `gitCommit` + 文件签名，启动时自动比对并提示过期。订阅 release：`docs-mcp update <svc>`（git pull + 重建索引） |
 | **升级工具** | `npm update -g @easy-base/docs-mcp`（只更新代码，不碰 `~/.docs-mcp/`） |

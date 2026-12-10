@@ -61,6 +61,40 @@ export function generateMcpConfig(opts: GenerateConfigOptions): string {
   return out;
 }
 
+export interface GenerateHubConfigOptions {
+  /** 选中的服务名列表 */
+  services: string[];
+  /** true：所选即全部已构建服务，生成 `serve --all`；false：附加 `--services` 限制范围 */
+  all: boolean;
+  /** docs-mcp 安装根绝对路径（absolute 模式用于定位 dist/core/hub-server.js） */
+  rootPath: string;
+  /** 输出文件路径（默认 ./.mcp.json） */
+  output?: string;
+  /** true: 生成 `node <root>/dist/core/hub-server.js`；false（默认）: 生成 `docs-mcp serve --all` */
+  absolute?: boolean;
+}
+
+/**
+ * 生成聚合模式 .mcp.json：一个 server block（docs-mcp-hub）服务全部/所选服务。
+ * 与 generateMcpConfig 的区别是只写一块，工具为 4 个带 service 参数的工具 + list_services。
+ */
+export function generateHubConfig(opts: GenerateHubConfigOptions): string {
+  const servicesArg = opts.services.join(',');
+  const args = opts.absolute
+    ? [path.join(opts.rootPath, 'dist', 'core', 'hub-server.js')]
+    : ['serve', '--all'];
+  if (!opts.all) args.push('--services', servicesArg);
+
+  const block = opts.absolute
+    ? { command: 'node', args }
+    : { command: 'docs-mcp', args };
+
+  const finalJson = JSON.stringify({ mcpServers: { 'docs-mcp-hub': block } }, null, 2) + '\n';
+  const out = opts.output ? path.resolve(opts.output) : path.join(process.cwd(), '.mcp.json');
+  fs.writeFileSync(out, finalJson);
+  return out;
+}
+
 /** 推断 docs-mcp 安装根：env > APP_ROOT（server.js 在 APP_ROOT/dist/core/） */
 export function detectRoot(): string {
   if (process.env.DOCS_MCP_ROOT) return process.env.DOCS_MCP_ROOT;

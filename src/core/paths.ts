@@ -40,6 +40,7 @@ export const TEMPLATES_DIR = path.join(APP_ROOT, 'templates');
 export const MCP_TEMPLATE = path.join(APP_ROOT, '.mcp.json.template');
 /** 预编译内核入口（运行期 server / 构建期 build-index） */
 export const SERVER_JS = path.join(APP_ROOT, 'dist', 'core', 'server.js');
+export const HUB_SERVER_JS = path.join(APP_ROOT, 'dist', 'core', 'hub-server.js');
 export const BUILD_INDEX_JS = path.join(APP_ROOT, 'dist', 'core', 'build-index.js');
 
 /** 确保数据根目录存在（CLI 写入前调用） */

@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { log } from '../log.js';
 import { getPreset } from '../../preset/loader.js';
-import { DATA_DIR, SERVER_JS } from '../../core/paths.js';
+import { DATA_DIR, SERVER_JS, HUB_SERVER_JS } from '../../core/paths.js';
 
 const DEFAULT_OUTPUT = path.join(process.cwd(), 'report');
 const CONCURRENCY = 4;
@@ -20,6 +20,8 @@ const CONCURRENCY = 4;
 interface VerifyOpts {
   all?: boolean;
   output?: string;
+  /** 验证聚合 hub server（单进程 + 5 工具） */
+  hub?: boolean;
 }
 
 interface TestCase {
@@ -56,6 +58,11 @@ interface ServiceReport {
 
 /** 入口 */
 export async function verifyCommand(services: string[], opts: VerifyOpts): Promise<void> {
+  if (opts.hub) {
+    await verifyHub(opts);
+    return;
+  }
+
   // 1. 解析目标服务
   let targets: string[];
   if (services.length > 0) {
@@ -243,7 +250,7 @@ function buildTests(svc: string): TestCase[] {
 /** 跑一组测试：spawn server，依次发请求 */
 async function runTests(svc: string): Promise<TestResult[]> {
   const tests = buildTests(svc);
-  const client = new McpClient(svc);
+  const client = new McpClient({ serverPath: SERVER_JS, args: [svc], label: svc });
   await client.start();
   try {
     const results: TestResult[] = [];
@@ -262,6 +269,171 @@ async function runTests(svc: string): Promise<TestResult[]> {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Hub 模式验证：单进程 + 5 工具（list_services + 4 个带 service 参数的）
+// ---------------------------------------------------------------------------
+
+function buildHubTests(svc: string, docsName: string): TestCase[] {
+  const firstPage = firstPagePath(svc);
+
+  return [
+    {
+      name: 'MCP 协议握手',
+      desc: 'initialize → serverInfo',
+      method: 'initialize',
+      params: {
+        protocolVersion: '2024-11-05',
+        capabilities: {},
+        clientInfo: { name: 'docs-mcp-hub-verify', version: '1.0.0' },
+      },
+      assert: (r) => {
+        const info = r?.result?.serverInfo;
+        const ok = info?.name === 'docs-mcp-hub';
+        return { pass: ok, detail: ok ? `name: ${info.name}, version: ${info.version}` : `got: ${JSON.stringify(info)}` };
+      },
+    },
+    {
+      name: '工具列表',
+      desc: 'tools/list → 5 个工具（list_services + search/get/list/grep_docs）',
+      method: 'tools/list',
+      assert: (r) => {
+        const names = (r?.result?.tools ?? []).map((t: any) => t.name).sort();
+        const expected = ['get_doc', 'grep_docs', 'list_doc_sections', 'list_services', 'search_docs'];
+        const ok = expected.length === names.length && expected.every((n) => names.includes(n));
+        return { pass: ok, detail: `tools: ${names.join(', ')}` };
+      },
+    },
+    {
+      name: '服务列表',
+      desc: 'list_services()',
+      method: 'tools/call',
+      params: { name: 'list_services', arguments: {} },
+      assert: (r) => {
+        const text = r?.result?.content?.[0]?.text ?? '';
+        const m = text.match(/Available documentation services \((\d+)\)/);
+        const ok = !!m && +m[1] > 0 && text.includes('`' + svc + '`');
+        return { pass: ok, detail: ok ? `列出 ${m![1]} 个服务，含 ${svc}` : text.slice(0, 100) };
+      },
+    },
+    {
+      name: '搜索测试',
+      desc: `search_docs(service="${svc}", query="${docsName}", limit=3)`,
+      method: 'tools/call',
+      params: { name: 'search_docs', arguments: { service: svc, query: docsName, limit: 3 } },
+      assert: (r) => {
+        const text = r?.result?.content?.[0]?.text ?? '';
+        const m = text.match(/Found (\d+) results/);
+        const pass = m ? +m[1] > 0 : false;
+        return { pass, detail: pass ? `返回 ${m![1]} 条结果` : `未命中或格式异常: ${text.slice(0, 80)}` };
+      },
+    },
+    {
+      name: '取完整页',
+      desc: `get_doc(service="${svc}", path="${firstPage}")`,
+      method: 'tools/call',
+      params: { name: 'get_doc', arguments: { service: svc, path: firstPage } },
+      assert: (r) => {
+        const text = r?.result?.content?.[0]?.text ?? '';
+        return { pass: text.length > 100, detail: `页面长度 ${text.length} 字符` };
+      },
+    },
+    {
+      name: '目录浏览',
+      desc: `list_doc_sections(service="${svc}")`,
+      method: 'tools/call',
+      params: { name: 'list_doc_sections', arguments: { service: svc } },
+      assert: (r) => {
+        const text = r?.result?.content?.[0]?.text ?? '';
+        const sections = (text.match(/→ /g) || []).length;
+        const categories = (text.match(/^## /gm) || []).length;
+        const ok = sections > 0 && categories > 0;
+        return { pass: ok, detail: ok ? `${categories} 个分类 / ${sections} 个页面` : `sections=${sections}, categories=${categories}` };
+      },
+    },
+    {
+      name: 'grep 测试',
+      desc: `grep_docs(service="${svc}", pattern=".")`,
+      method: 'tools/call',
+      params: { name: 'grep_docs', arguments: { service: svc, pattern: '.', limit: 20 } },
+      assert: (r) => {
+        const text = r?.result?.content?.[0]?.text ?? '';
+        const m = text.match(/(\d+) matches/);
+        const pass = m ? +m[1] > 0 : false;
+        return { pass, detail: pass ? `${m![1]} 条命中` : text.slice(0, 80) };
+      },
+    },
+    {
+      name: '错误处理',
+      desc: `get_doc(service="${svc}", path="nonexistent-page-xyz") → isError: true`,
+      method: 'tools/call',
+      params: { name: 'get_doc', arguments: { service: svc, path: 'nonexistent-page-xyz' } },
+      assert: (r) => {
+        const isError = r?.result?.isError === true;
+        return { pass: isError, detail: isError ? 'isError: true ✓' : `got isError: ${r?.result?.isError}` };
+      },
+    },
+  ];
+}
+
+async function runHubTests(svc: string, docsName: string): Promise<TestResult[]> {
+  const tests = buildHubTests(svc, docsName);
+  const client = new McpClient({ serverPath: HUB_SERVER_JS, args: [], label: 'hub' });
+  await client.start();
+  try {
+    const results: TestResult[] = [];
+    for (const t of tests) {
+      try {
+        const resp = await client.request(t.method, t.params);
+        const { pass, detail } = t.assert(resp);
+        results.push({ name: t.name, desc: t.desc, pass, detail, raw: resp });
+      } catch (e) {
+        results.push({ name: t.name, desc: t.desc, pass: false, detail: `请求失败: ${e instanceof Error ? e.message : e}` });
+      }
+    }
+    return results;
+  } finally {
+    await client.stop();
+  }
+}
+
+async function verifyHub(opts: VerifyOpts): Promise<void> {
+  const built = fs
+    .readdirSync(DATA_DIR)
+    .filter((n) => fs.existsSync(path.join(DATA_DIR, n, 'index.json')));
+  if (built.length === 0) {
+    log.error('未找到已构建的服务。先跑 docs-mcp install --build。');
+    process.exit(1);
+  }
+
+  const testSvc = built.includes('dayjs') ? 'dayjs' : built[0];
+  const docsName = getPreset(testSvc)?.docsName ?? testSvc;
+  const outputDir = opts.output ? path.resolve(opts.output) : DEFAULT_OUTPUT;
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  log.section(`verify · hub（聚合模式 · ${built.length} 个服务）`);
+  log.info(`▶ hub · 测试样本 ${testSvc} (${docsName})`);
+
+  const start = Date.now();
+  const results = await runHubTests(testSvc, docsName);
+  const pass = results.filter((r) => r.pass).length;
+  const report: ServiceReport = {
+    service: 'hub',
+    docsName: 'docs-mcp Hub',
+    mode: 'lazy',
+    pass,
+    fail: results.length - pass,
+    total: results.length,
+    results,
+    pagesIndexed: 0,
+    indexSizeKB: 0,
+    durationMs: Date.now() - start,
+  };
+  writeServiceReport(report, outputDir);
+  log.success(`  hub: ${pass}/${results.length} 通过 · ${report.durationMs}ms`);
+  log.info(`报告：${path.join(outputDir, 'hub-docs-mcp-report.html')}`);
+  if (pass !== results.length) process.exitCode = 1;
+}
+
 /** 简易 MCP stdio 客户端 */
 class McpClient {
   private child: ChildProcess | null = null;
@@ -270,14 +442,14 @@ class McpClient {
   private pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
   private initialized = false;
 
-  constructor(private svc: string) {}
+  constructor(private opts: { serverPath: string; args: string[]; label: string }) {}
 
   async start(): Promise<void> {
-    const serverPath = SERVER_JS;
+    const { serverPath, args } = this.opts;
     if (!fs.existsSync(serverPath)) {
-      throw new Error(`内核未编译：${serverPath}（全局安装请重装 npm i -g @easy-base/docs-mcp；源码安装跑 npm run build）`);
+      throw new Error(`内核未编译：${serverPath}（全局安装请重装 npm i -g @easy-base/docs-mcp；源码安装跑 pnpm build）`);
     }
-    this.child = spawn('node', [serverPath, this.svc], { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.child = spawn('node', [serverPath, ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
     this.child.stdout!.on('data', (chunk) => this.onData(chunk));
     this.child.stderr!.on('data', () => {}); // 忽略 stderr（噪声）
     this.child.on('exit', (code) => {

@@ -1,75 +1,23 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { create, load, MODE_HYBRID_SEARCH } from '@orama/orama';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import type { DocPage, ServiceConfig } from './types.js';
 import { searchDocs, getPage, listSections, grepDocs } from './tools.js';
-import { loadServiceConfig, toolPrefix, listServices } from './config.js';
-import { checkFreshness } from './manifest.js';
-import { EMBED_DIM } from './embed.js';
-import { DATA_DIR } from './paths.js';
+import { toolPrefix, listServices } from './config.js';
+import { loadService } from './runtime.js';
+import {
+  formatSearchResults,
+  formatPage,
+  pageNotFoundMessage,
+  formatSections,
+  formatGrepMatches,
+} from './format.js';
 
 /** 运行期版本：从项目根 package.json 读取（dist/core/ → ../../package.json） */
 const PKG_VERSION = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'package.json'), 'utf-8'),
 ).version as string;
-
-const DOC_SCHEMA = {
-  id: 'string',
-  title: 'string',
-  path: 'string',
-  category: 'string',
-  pageTitle: 'string',
-  headings: 'string',
-  content: 'string',
-  embedding: `vector[${EMBED_DIM}]`,
-} as const;
-
-/** 旧 fulltext 索引 schema（无向量字段，兼容尚未向量化的服务） */
-const DOC_SCHEMA_FULLTEXT = {
-  id: 'string',
-  title: 'string',
-  path: 'string',
-  category: 'string',
-  pageTitle: 'string',
-  headings: 'string',
-  content: 'string',
-} as const;
-
-/** 加载某服务的预构建索引 */
-async function loadIndex(
-  service: string,
-  config: ServiceConfig,
-): Promise<{ db: any; pages: DocPage[] }> {
-  const dir = path.join(DATA_DIR, service);
-  const indexPath = path.join(dir, 'index.json');
-  const pagesPath = path.join(dir, 'pages.json');
-
-  if (!fs.existsSync(indexPath) || !fs.existsSync(pagesPath)) {
-    console.error(`Index not built for "${service}". Run: npx docs-mcp build ${service}`);
-    process.exit(1);
-  }
-
-  const rawDB = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
-  // 探测索引是否含向量（hybrid 索引）：决定 schema 与 mode，兼容旧 fulltext 索引
-  // O(1) 判定：hybrid 索引的 index.vectorIndexes 含 embedding 键，fulltext 为空对象 {}
-  const hasVector = Object.keys(rawDB.index?.vectorIndexes ?? {}).length > 0;
-  const schema = hasVector ? DOC_SCHEMA : DOC_SCHEMA_FULLTEXT;
-  const createArgs: any = hasVector
-    ? { schema, mode: MODE_HYBRID_SEARCH }
-    : { schema };
-  const db = await create(createArgs);
-  await load(db, rawDB);
-  const pages: DocPage[] = JSON.parse(fs.readFileSync(pagesPath, 'utf-8'));
-
-  // 检查文档是否已更新（签名比对，过期仅警告不中断）
-  checkFreshness(service, config, dir);
-
-  console.error(`[${service}] Loaded ${pages.length} pages`);
-  return { db, pages };
-}
 
 async function main() {
   const service = process.argv[2];
@@ -79,12 +27,9 @@ async function main() {
     process.exit(1);
   }
 
-  const config = loadServiceConfig(service);
+  const { config, db, pages, categories } = await loadService(service);
   const prefix = toolPrefix(config.name);
-  const { db, pages } = await loadIndex(service, config);
 
-  // 从 pages 派生合法 category（search/list 共用同一份，消除枚举不一致）
-  const categories = [...new Set(pages.map((p) => p.category))].filter(Boolean).sort();
   const categorySchema = categories.length
     ? z.enum(categories as [string, ...string[]]).optional()
     : z.string().optional();
@@ -111,25 +56,8 @@ async function main() {
     },
     async ({ query, category, limit }) => {
       const results = await searchDocs(db, query, category, limit ?? 5);
-
-      if (results.length === 0) {
-        return { content: [{ type: 'text', text: `No results found for "${query}".` }] };
-      }
-
-      const output = results
-        .map(
-          (r, i) =>
-            `### ${i + 1}. ${r.title}\n` +
-            `- **Path**: \`${r.path}\`\n` +
-            `- **Category**: ${r.category}\n` +
-            `- **Section**: ${r.headings}\n` +
-            `- **Score**: ${r.score.toFixed(2)}\n\n` +
-            `${r.excerpt}\n`,
-        )
-        .join('\n---\n\n');
-
       return {
-        content: [{ type: 'text', text: `Found ${results.length} results for "${query}":\n\n${output}` }],
+        content: [{ type: 'text', text: formatSearchResults(results, query) }],
       };
     },
   );
@@ -145,30 +73,14 @@ async function main() {
       const page = getPage(pages, docPath);
 
       if (!page) {
-        const normalized = docPath.replace(/^\//, '').replace(/\.md$/, '').toLowerCase();
-        const suggestions = pages
-          .filter(
-            (p) => p.path.toLowerCase().includes(normalized) || p.title.toLowerCase().includes(normalized),
-          )
-          .slice(0, 5)
-          .map((p) => `  - \`${p.path}\` — ${p.title}`);
-
-        const suggestionText =
-          suggestions.length > 0 ? `\n\nDid you mean one of these?\n${suggestions.join('\n')}` : '';
-
         return {
-          content: [{ type: 'text', text: `Page not found: "${docPath}"${suggestionText}` }],
+          content: [{ type: 'text', text: pageNotFoundMessage(docPath, pages) }],
           isError: true,
         };
       }
 
       return {
-        content: [
-          {
-            type: 'text',
-            text: `# ${page.title}\n\n**Path**: \`${page.path}\` | **Category**: ${page.category}\n\n${page.content}`,
-          },
-        ],
+        content: [{ type: 'text', text: formatPage(page) }],
       };
     },
   );
@@ -189,26 +101,8 @@ async function main() {
         };
       }
 
-      // 按 category 分组
-      const grouped: Record<string, Array<{ title: string; path: string }>> = {};
-      for (const s of sections) {
-        const cat = s.path.split('/')[0];
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(s);
-      }
-
-      const output = Object.entries(grouped)
-        .map(([cat, items]) => {
-          const header = `## ${cat}`;
-          const list = items.map((item) => `  - ${item.title} → \`${item.path}\``).join('\n');
-          return `${header}\n${list}`;
-        })
-        .join('\n\n');
-
       return {
-        content: [
-          { type: 'text', text: `${config.docsName} Documentation Sections (${sections.length} pages):\n\n${output}` },
-        ],
+        content: [{ type: 'text', text: formatSections(sections, config.docsName) }],
       };
     },
   );
@@ -235,16 +129,8 @@ async function main() {
       if (error) {
         return { content: [{ type: 'text', text: error }], isError: true };
       }
-      if (matches.length === 0) {
-        return { content: [{ type: 'text', text: `No matches found for /${pattern}/.` }] };
-      }
-      const grepOutput = matches
-        .map((m, i) => `${i + 1}. \`${m.path}\`: ${m.line}`)
-        .join('\n');
       return {
-        content: [
-          { type: 'text', text: `${matches.length} matches for /${pattern}/:\n\n${grepOutput}` },
-        ],
+        content: [{ type: 'text', text: formatGrepMatches(matches, pattern) }],
       };
     },
   );
